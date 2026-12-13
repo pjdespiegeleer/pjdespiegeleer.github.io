@@ -1,0 +1,118 @@
+# =============================================================
+#  QUESTION BOARD — edit the questions here
+# =============================================================
+#  5 categories, each with exactly 6 questions.
+#  The prize money is set by position (top to bottom), see questionPrices in config.js:
+#    1-2: € 100   3-4: € 200   5-6: € 300  (defaults)
+#  Put "quotes" around text that contains a colon (:) or starts with a special character.
+#
+#  Music questions: add  spotify: <song link>  or  audio: music/song.mp3
+#  (a local file next to index.html), and optionally  start: <seconds>  and
+#  end: <seconds>  to play only a fragment.
+#  The player is hidden, so the song title/artist are never shown.
+#
+#  Picture questions: add  image: images/my-picture.jpg  (path relative to
+#  index.html; put the file in the "images" folder). Click the picture to enlarge.
+#
+#  Hints: add  hint: <text>  to a question. A "Show hint" button (key H)
+#  then reveals it on demand.
+# =============================================================
+
+categories:
+  - name: Ketnet
+    questions:
+      - question: Hoe heet de bekende dans- en zangacademie die centraal staat in de populaire jeugdserie Spring, die in 2002 van start ging op Ketnet?
+        answer: Spring
+      - question: Hoe heette het programma waarin Staf Coppens allerlei spannende verhalen presenteerde?
+        answer: Stafkes straffe kost
+      - question: Welk programma werd gepresenteerd door deze enge meneer?
+        answer: Hart, Ster en Driehoek
+        image: images/griezelverhalen.jpg
+      - question: In welke Vlaamse stad woonde de dolblije vriendengroep uit de cult-sitcom W817?
+        answer: Antwerpen
+      - question: In welk jaar werd het dagelijkse Ketnet-jeugdjournaal Karrewiet voor het eerst uitgezonden?
+        answer: "2002"
+      - question: Welke 3 vormen konden er uit de ketnetkroket komen?
+        answer: Hart, Ster en Driehoek
+
+  - name: Muziek
+    questions:
+      # Music question: add a "spotify" link (Spotify → Share → Copy Song Link).
+      # The song plays through a hidden player, so the title/artist stay secret.
+      # Optional "start" / "end" = seconds to start / stop playing.
+      - question: 🎵 Enkel de artiest is genoeg!
+        spotify: https://open.spotify.com/track/1qbmS6ep2hbBRaEZFpn7BX
+        start: 0
+        end: 15
+        answer: Olivia Dean
+      - question: 🎵 Enkel de artiest is genoeg!
+        spotify: https://open.spotify.com/track/7eYzn1CuiJK6VvUhf8zA6k
+        start: 0
+        end: 15
+        answer: RAYE
+      - question: Iedereen kent natuurlijk deze hit van Mariah Carey. Maar in welk jaar is deze uitgebracht?
+        spotify: https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn
+        answer: "1994"
+      - question: In 2024 kwam de film 'A complete unknown' uit, de biopic van Bob Dylan. Hoeveel albums heeft Bob Dylan tot nu toe uitgebracht? Je mag er 5 naastzitten.
+        answer: "40"
+      - question: Het aantal covers van 'Baby it's Cold Outside' is niet meer bij te houden. Maar welke artiesten branchten deze speciale versie uit in 2011?
+        spotify: https://open.spotify.com/track/6pUybQajuSyPtb4AD1lX6s
+        answer: "Astrid & John Bryan"
+        start: 0
+        end: 25
+        image: images/pussywagon.jpg
+      - question: 🎵 Naam van Artiest en liedje!
+        spotify: https://open.spotify.com/track/4Rin9yz8fuTDI0fLGqngFT
+        answer: Choosin' Texas - Ella Langley
+        start: 0
+        end: 25
+
+  - name: Dit jaar op TV
+    questions:
+      - question: In welk Zuid-Europees land speelde het veertiende seizoen van De Mol (voorjaar 2026) zich af?
+        answer: Portugal
+      - question: Welke zelfverklaarde womenizer presenteerde afgelopen jaar podcasts en talkshows op alle grote zenders (vrt, vtm en play)?
+        answer: Ruben Van Gucht
+      - question: "Welke komiek nam in augustus 2026 het presentatiestokje over van Philippe Geubels om op Play haar eigen humoristische reeks over typisch Belgische gewoontes te presenteren?"
+        hint: "Zoek het niet te ver!"
+        answer: Jade Mintjens
+      - question: In kamp Fly nemen Tom Waes en Fly enkele schoolverlaters mee op een avontuurlijke opleiding? Waar vindt dit plaats?
+        answer: Corsica
+      - question: Sinds 1994 presenteert Ben Crabbé de quiz Blokken. Volgend jaar neemt hij afscheid. Wie wordt zijn opvolger?
+        answer: Sven De Leijer
+      - question: "Deze zomer waren we allemaal getuige van enkele mooie romances op VTM, via het programma B&B zoekt lief. Na de opnames onstond er echter een verrassende (weliswaar kortstondige) romance: Steven & Aurélie. In welke stad woont Steven?"
+        answer: Malaga
+        image: images/steven.jpg
+
+  - name: Reis rond de wereld
+    questions:
+      - question: Welke rivier vormt gedeeltelijk de grens tussen Frankrijk & België, en mondt uit in de Noordzee?
+        answer: Schelde
+      - question: Wat is de provinciehoofdstad van Henegouwen?
+        answer: Bergen
+      - question: Wat is de hoofdstad van Canada?
+        answer: Ottawa
+      - question: Wat is de naam van dit land
+        image: images/bangladesh.webp
+        answer: Bangladesh
+      - question: Hoeveel tijdzones zijn er in Rusland?
+        answer: 11
+      - question: Geef de naam van dit dit land
+        hint: De vlag lijkt op die van Roemenië, maar de tinten zijn iets donkerder.
+        image: images/chad.webp
+        answer: Tsjaad
+
+  - name: Sportprestaties van het jaar!
+    questions:
+      - question: Na lang wachten won Woutje eindelijk zijn eerste Parijs-Roubaix. Hoeveel monumenten heeft hij nu gewonnen?
+        answer: 2
+      - question: Wie werd vorig seizoen kampioen in de Jupiler Pro League?
+        answer: Club Brugge
+      - question: Tadej Pogacar kwam dit jaar ten val in de Ronde van Spanje en moest opgeven. Wie won uiteindelijk deze editie van de Ronde van Spanje?
+        answer: Enric Mas
+      - question: Alexander Blockx beleefde zijn grote doorbraakjaar op het ATP-circuit. Hoeveelste staat hij momenteel op de ATP-ranking? Je mag er 5 naastzitten.
+        answer: 28
+      - question: Na lang wachten, is er eindelijk Belgische representatie in de NBA. Noem 1 van de 2 spelers die hiervoor zorgden.
+        answer: Ajay Mitchell & Toumani Camara
+      - question: De Rode Duivels hadden een relatief succesvol WK afgelopen zomer. Ze kregen van heel de wereld steun toen Trump ervoor zorgde dat een rode kaart werd teruggedraaid. Voor welke speler was deze rode kaart?
+        answer: Balogun

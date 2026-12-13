@@ -11,10 +11,14 @@
     awards: [100, 200, 300],
     spinCost: 200,
     vowelCost: 700,
+    guessCost: 500,
     letterReward: 100,
     spinSeconds: 5,
     questionsFile: "questions.yaml",
-    questionValues: [100, 100, 200, 200, 300, 300],
+    questionPrices: [100, 200, 300],
+    hintPenalty: 100,
+    gameMode: 1,
+    solveReward: 2000,
     maxCategories: 5
   }, window.GAME_CONFIG || {});
 
@@ -27,7 +31,11 @@
   const SEGMENT_COLORS = ["#c0392b", "#1e8449", "#d4ac0d", "#1f618d", "#a93226", "#117a65", "#b9770e", "#6c3483"];
   const SPIN_COST = Number(CFG.spinCost) || 0;
   const VOWEL_COST = Number(CFG.vowelCost) || 0;
+  const GUESS_COST = Math.max(0, Number(CFG.guessCost) || 0);
   const LETTER_REWARD = Number(CFG.letterReward) || 0;
+  const SOLVE_REWARD = Number(CFG.solveReward) || 0;
+  const HINT_PENALTY = Math.max(0, Number(CFG.hintPenalty) || 0);
+  const DEFAULT_MODE = Number(CFG.gameMode) === 2 ? 2 : 1;
 
   // Strip accents so é/ë/è count as E, etc.
   const norm = (c) => c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
@@ -69,10 +77,12 @@
     questionsScreen: $("questions-screen"), questionsTitle: $("questions-title"),
     qbTeams: $("qb-teams"), qbMessage: $("qb-message"), qboard: $("qboard"),
     questionModal: $("question-modal"), qMeta: $("q-meta"), qText: $("q-text"), qAnswer: $("q-answer"),
-    qImage: $("q-image"), qImageError: $("q-image-error"), imageZoom: $("image-zoom"), imageZoomImg: $("image-zoom-img"),
+    qImage: $("q-image"), qHint: $("q-hint"), btnShowHint: $("btn-show-hint"), qImageError: $("q-image-error"), imageZoom: $("image-zoom"), imageZoomImg: $("image-zoom-img"),
     qMusic: $("q-music"), btnMusicPlay: $("btn-music-play"), btnMusicRestart: $("btn-music-restart"),
     qMusicStatus: $("q-music-status"), musicAudio: $("music-audio"), spotifyEmbed: $("spotify-embed"),
     btnShowAnswer: $("btn-show-answer"), qTeams: $("q-teams"), btnQClose: $("btn-q-close"), btnQNobody: $("btn-q-nobody"),
+    endModal: $("end-modal"), endWinner: $("end-winner"), endRanking: $("end-ranking"), endPhrase: $("end-phrase"),
+    btnEndClose: $("btn-end-close"), btnStandings: $("btn-standings"), mode2Text: $("mode2-text"),
     snow: $("snow"), confetti: $("confetti")
   };
 
@@ -87,7 +97,7 @@
     try {
       const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
       return s && s.v === STATE_VERSION && typeof s.sentence === "string" && s.sentence && Array.isArray(s.teams)
-        ? Object.assign({ qdata: null, qboard: {} }, s) : null;
+        ? Object.assign({ qdata: null, qboard: {}, mode: 1 }, s) : null;
     } catch (e) { return null; }
   };
   const clearSaved = () => { try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ } };
@@ -96,7 +106,8 @@
   const vowelsLeft = () => VOWELS.filter((v) => !state.used.includes(v));
   const activeTeam = () => state.teams[state.active];
   const modalOpen = () => !el.vowelModal.classList.contains("hidden") || !el.guessModal.classList.contains("hidden") ||
-    !el.questionModal.classList.contains("hidden");
+    !el.questionModal.classList.contains("hidden") || !el.endModal.classList.contains("hidden");
+  const isMode2 = () => state && state.mode === 2;
 
   // ---------- Sound (tiny WebAudio beeps, no files needed) ----------
   let audioCtx = null;
@@ -132,6 +143,10 @@
     el.teamCount.addEventListener("change", renderTeamInputs);
     renderTeamInputs();
 
+    el.mode2Text.textContent = `2 · Game ends after all questions (guessing the phrase earns ${money(SOLVE_REWARD)})`;
+    const modeRadio = document.querySelector(`input[name="game-mode"][value="${DEFAULT_MODE}"]`);
+    if (modeRadio) modeRadio.checked = true;
+
     el.phraseInput.addEventListener("input", updatePhraseInfo);
     el.phraseShow.addEventListener("change", () => { el.phraseInput.type = el.phraseShow.checked ? "text" : "password"; });
     updatePhraseInfo();
@@ -145,7 +160,11 @@
   // { categories: [{ name, questions: [{ question, answer, value }] }] }
   let QDATA = null;
   let QSOURCE = "";
-  const QVALUES = (CFG.questionValues || []).map(Number);
+  // Prize per row: each price category covers two rows (1-2, 3-4, 5-6).
+  // (A legacy "questionValues" list with one value per row is still accepted.)
+  const QVALUES = (Array.isArray(CFG.questionValues) && CFG.questionValues.length
+    ? CFG.questionValues
+    : (CFG.questionPrices || [100, 200, 300]).flatMap((p) => [p, p])).map(Number);
 
   function parseQuestions(text) {
     if (!window.jsyaml) throw new Error("YAML library (lib/js-yaml.min.js) is missing");
@@ -161,6 +180,7 @@
           spotify: q && q.spotify ? String(q.spotify).trim() : "",
           audio: q && q.audio ? String(q.audio).trim() : "",
           image: q && q.image ? String(q.image).trim() : "",
+          hint: q && q.hint != null ? String(q.hint).trim() : "",
           start: Math.max(0, Number(q && q.start) || 0),
           end: Math.max(0, Number(q && q.end) || 0),
           value: QVALUES[qi]
@@ -237,7 +257,7 @@
     const letterCount = [...phrase].filter(isLetter).length;
     el.configInfo.textContent = letterCount
       ? `Puzzle from ${source}: ${letterCount} letters, ${phrase.split(" ").length} words. ` +
-        `Spin costs ${money(SPIN_COST)}, a vowel costs ${money(VOWEL_COST)}.`
+        `Spin costs ${money(SPIN_COST)}, a vowel costs ${money(VOWEL_COST)}, guessing the phrase costs ${money(GUESS_COST)}.`
       : "⚠ No phrase set — type one above or edit config.js!";
     el.btnStart.disabled = letterCount === 0;
   }
@@ -264,8 +284,9 @@
   function startNewGame() {
     const names = [...el.teamInputs.querySelectorAll("input")].map((inp, i) => inp.value.trim() || `Team ${i + 1}`);
     setSentence(chosenPhrase());
+    const modeInput = document.querySelector('input[name="game-mode"]:checked');
     state = {
-      v: STATE_VERSION, sentence: SENTENCE,
+      v: STATE_VERSION, sentence: SENTENCE, mode: modeInput && modeInput.value === "2" ? 2 : 1,
       teams: names.map((name) => ({ name, money: 0 })),
       active: 0, used: [], letterTeams: {}, solved: false, winner: null, log: [],
       qdata: QDATA, qboard: {}
@@ -287,8 +308,16 @@
     el.wheel.style.transform = "rotate(0deg)";
     buildBoard();
     renderAll();
+    renderModeBadge();
     if (state.solved) announceWinner(false);
     else setMessage(`Ask ${activeTeam().name} a question!`);
+  }
+
+  function renderModeBadge() {
+    const text = isMode2()
+      ? `Mode 2 · ends after all questions · phrase earns ${money(SOLVE_REWARD)}`
+      : "Mode 1 · ends when the phrase is guessed";
+    document.querySelectorAll(".mode-badge").forEach((b) => (b.textContent = text));
   }
 
   function showStart() {
@@ -303,7 +332,7 @@
     if (!state || spinning || modalOpen()) return;
     el.gameScreen.classList.remove("active");
     el.questionsScreen.classList.add("active");
-    el.qbMessage.textContent = "Pick a category and an amount!";
+    el.qbMessage.textContent = isMode2() && allQuestionsPlayed() ? "All questions are played — see the 🏆 standings!" : "Pick a category and an amount!";
     el.qbMessage.className = "qb-message";
     renderQuestionBoard();
   }
@@ -323,6 +352,7 @@
 
   function renderQuestionBoard() {
     el.questionsTitle.textContent = "❓ Question board";
+    el.btnStandings.classList.toggle("hidden", !(isMode2() && allQuestionsPlayed()));
     renderQbTeams();
     el.qboard.innerHTML = "";
     const data = state.qdata;
@@ -522,8 +552,7 @@
     const q = cat.questions[r];
     if (state.qboard[qKey(c, r)] !== undefined &&
         !confirm("This question was already played. Open it again?\n(Use \"Undo\" on the wheel page to revert money.)")) return;
-    openQ = { c, r };
-    el.qMeta.textContent = `${cat.name} · ${money(q.value)}`;
+    openQ = { c, r, hintUsed: false };
     el.qText.textContent = q.question;
     if (q.image) {
       el.qImage.onerror = () => { el.qImage.classList.add("hidden"); el.qImageError.textContent = `⚠ Image not found: ${q.image}`; el.qImageError.classList.remove("hidden"); };
@@ -534,6 +563,10 @@
       el.qImage.classList.add("hidden");
     }
     el.qImageError.classList.add("hidden");
+    el.qHint.textContent = q.hint ? "💡 " + q.hint : "";
+    el.qHint.classList.add("hidden");
+    el.btnShowHint.classList.toggle("hidden", !q.hint);
+    el.btnShowHint.textContent = HINT_PENALTY ? `💡 Show hint (−${money(HINT_PENALTY)})` : "💡 Show hint";
     prepareMusic(q);
     el.qAnswer.textContent = q.answer ? "✅ " + q.answer : "(no answer in the file)";
     el.qAnswer.classList.add("hidden");
@@ -544,12 +577,41 @@
       b.className = "btn q-team-btn";
       b.style.setProperty("--team-color", TEAM_COLORS[i % TEAM_COLORS.length]);
       b.textContent = `✔ ${t.name}`;
-      b.title = `${t.name} answered correctly: +${money(q.value)} (key ${i + 1})`;
+      b.dataset.team = i;
       b.addEventListener("click", () => answerQuestion(i));
       el.qTeams.append(b);
     });
+    updateQuestionValue();
     el.questionModal.classList.remove("hidden");
     tone(660, 0.15, "triangle");
+  }
+
+  // Reward of the open question, lowered when the hint was used.
+  function openQuestionValue() {
+    if (!openQ) return 0;
+    const base = state.qdata.categories[openQ.c].questions[openQ.r].value;
+    return openQ.hintUsed ? Math.max(0, base - HINT_PENALTY) : base;
+  }
+
+  function updateQuestionValue() {
+    const cat = state.qdata.categories[openQ.c];
+    const base = cat.questions[openQ.r].value;
+    const value = openQuestionValue();
+    el.qMeta.textContent = value !== base
+      ? `${cat.name} · ${money(value)} (hint used, was ${money(base)})`
+      : `${cat.name} · ${money(value)}`;
+    el.qTeams.querySelectorAll(".q-team-btn").forEach((b) => {
+      const t = state.teams[Number(b.dataset.team)];
+      b.title = `${t.name} answered correctly: +${money(value)} (key ${Number(b.dataset.team) + 1})`;
+    });
+  }
+
+  function showHint() {
+    if (!openQ || el.btnShowHint.classList.contains("hidden")) return;
+    el.qHint.classList.remove("hidden");
+    el.btnShowHint.classList.add("hidden");
+    openQ.hintUsed = true;
+    updateQuestionValue();
   }
 
   function showAnswer() {
@@ -569,7 +631,7 @@
     if (!openQ) return;
     const { c, r } = openQ;
     const key = qKey(c, r);
-    const value = state.qdata.categories[c].questions[r].value;
+    const value = openQuestionValue();
     closeQuestion();
     state.qboard[key] = teamIdx;
     if (teamIdx >= 0) {
@@ -583,6 +645,63 @@
       el.qbMessage.className = "qb-message bad";
     }
     renderQuestionBoard();
+    if (isMode2() && allQuestionsPlayed()) setTimeout(endGameMode2, 600);
+  }
+
+  // ---------- Game mode 2: end after all questions ----------
+  const totalQuestions = () => (state.qdata ? state.qdata.categories.reduce((n, c) => n + c.questions.length, 0) : 0);
+  const allQuestionsPlayed = () => {
+    const total = totalQuestions();
+    if (!total) return false;
+    let played = 0;
+    state.qdata.categories.forEach((c, ci) => c.questions.forEach((q, ri) => { if (qKey(ci, ri) in state.qboard) played++; }));
+    return played >= total;
+  };
+
+  function endGameMode2() {
+    if (!state.solved) {
+      // Nobody guessed the phrase: reveal it now, without a reward.
+      state.solved = true;
+      state.winner = null;
+      save();
+      buildBoard();
+      renderAll();
+    }
+    showStandings(true);
+  }
+
+  function showStandings(celebrate) {
+    const ranked = state.teams.map((t, i) => ({ t, i })).sort((a, b) => b.t.money - a.t.money);
+    const top = ranked[0].t.money;
+    const winners = ranked.filter((r) => r.t.money === top);
+    el.endWinner.textContent = winners.length > 1
+      ? `🤝 Tie between ${winners.map((w) => w.t.name).join(" & ")}!`
+      : `🎉 ${winners[0].t.name} wins with ${money(top)}!`;
+    el.endRanking.innerHTML = "";
+    ranked.forEach(({ t, i }) => {
+      const li = document.createElement("li");
+      const dot = document.createElement("span");
+      dot.className = "team-dot";
+      dot.style.background = TEAM_COLORS[i % TEAM_COLORS.length];
+      const name = document.createElement("span");
+      name.className = "end-name";
+      name.textContent = t.name;
+      const amount = document.createElement("span");
+      amount.className = "end-money";
+      amount.textContent = money(t.money);
+      li.append(dot, name, amount);
+      el.endRanking.append(li);
+    });
+    const solver = state.winner !== null && state.winner !== undefined ? state.teams[state.winner] : null;
+    el.endPhrase.textContent = `The phrase was: "${SENTENCE}"` + (solver ? ` — guessed by ${solver.name}.` : " — nobody guessed it.");
+    el.endModal.classList.remove("hidden");
+    el.btnStandings.classList.remove("hidden");
+    if (celebrate) { sndWin(); confetti(); }
+  }
+
+  function closeStandings() {
+    el.endModal.classList.add("hidden");
+    if (el.gameScreen.classList.contains("active")) updateControls();
   }
 
   function renderAll() {
@@ -604,7 +723,8 @@
     el.btnSpin.disabled = busy || state.solved || wheelLetters().length === 0 || team.money < SPIN_COST;
     el.btnSpin.title = team.money < SPIN_COST ? `Not enough money (spin costs ${money(SPIN_COST)})` : `Spin for ${money(SPIN_COST)} (space bar)`;
     el.btnVowel.disabled = busy || state.solved || vowelsLeft().length === 0 || team.money < VOWEL_COST;
-    el.btnGuess.disabled = busy || state.solved;
+    el.btnGuess.disabled = busy || state.solved || team.money < GUESS_COST;
+    el.btnGuess.title = team.money < GUESS_COST ? `Not enough money (guessing costs ${money(GUESS_COST)})` : `Guess the full phrase for ${money(GUESS_COST)}`;
     el.btnNextTeam.disabled = busy;
     el.btnSolve.disabled = busy || state.solved;
     el.btnUndo.disabled = busy || state.log.length === 0;
@@ -735,6 +855,13 @@
     state.log.splice(logIdx, 1);
     // Reverting a question award puts the question back on the board.
     if (entry.q && state.qboard[entry.q] === entry.team) delete state.qboard[entry.q];
+    // Reverting the phrase reward (mode 2) hides the phrase again.
+    if (entry.solve && state.winner === entry.team) {
+      state.solved = false;
+      state.winner = null;
+      buildBoard();
+      renderLetters();
+    }
     save();
     setMessage(`Reverted ${money(entry.amount)} for ${team.name}.`);
     renderTeams(); renderHistory(); updateControls();
@@ -753,7 +880,7 @@
       const idx = state.log.length - 1 - k;
       const li = document.createElement("li");
       const txt = document.createElement("span");
-      txt.textContent = `+${money(entry.amount)} → ${state.teams[entry.team].name}` + (entry.q ? " ❓" : "");
+      txt.textContent = `+${money(entry.amount)} → ${state.teams[entry.team].name}` + (entry.q ? " ❓" : entry.solve ? " 💬" : "");
       const b = document.createElement("button");
       b.className = "score-btn";
       b.textContent = "✕";
@@ -929,7 +1056,11 @@
   // ---------- Guess the phrase ----------
   function openGuessModal() {
     if (spinning || state.solved || modalOpen()) return;
-    el.guessPrompt.textContent = `${activeTeam().name}, what is the phrase?`;
+    const team = activeTeam();
+    if (team.money < GUESS_COST) { setMessage(`${team.name} needs ${money(GUESS_COST)} to guess the phrase (has ${money(team.money)}).`, "bad"); sndBad(); return; }
+    el.guessPrompt.textContent = GUESS_COST
+      ? `${team.name}, what is the phrase? (costs ${money(GUESS_COST)}, right or wrong)`
+      : `${team.name}, what is the phrase?`;
     el.guessInput.value = "";
     el.guessModal.classList.remove("hidden");
     updateControls();
@@ -943,11 +1074,16 @@
     if (!guess) { el.guessInput.focus(); return; }
     closeGuessModal();
     const team = activeTeam();
+    if (team.money < GUESS_COST) return;
+    team.money -= GUESS_COST;
+    save();
+    renderTeams();
     if (guess === normPhrase(SENTENCE)) {
       finish(state.active);
     } else {
-      setMessage(`"${el.guessInput.value.trim().replace(/\s+/g, " ")}" is wrong, ${team.name}! ❌`, "bad");
+      setMessage(`"${el.guessInput.value.trim().replace(/\s+/g, " ")}" is wrong, ${team.name}! ❌` + (GUESS_COST ? ` (−${money(GUESS_COST)})` : ""), "bad");
       sndBad();
+      updateControls();
     }
   }
 
@@ -955,6 +1091,11 @@
   function finish(winnerIdx) {
     state.solved = true;
     state.winner = winnerIdx;
+    if (isMode2() && winnerIdx !== null && winnerIdx !== undefined && SOLVE_REWARD) {
+      state.teams[winnerIdx].money += SOLVE_REWARD;
+      state.log.push({ team: winnerIdx, amount: SOLVE_REWARD, solve: true });
+      renderTeams(); renderHistory();
+    }
     save();
     [...el.board.querySelectorAll(".tile[data-letter]")].forEach((t) => t.classList.add("revealed"));
     announceWinner(true);
@@ -962,7 +1103,13 @@
   }
 
   function announceWinner(celebrate) {
-    if (state.winner !== null && state.winner !== undefined) {
+    const solved = state.winner !== null && state.winner !== undefined;
+    if (isMode2()) {
+      const rest = allQuestionsPlayed() ? " All questions are played — see the 🏆 standings!" : " Keep playing the question board ❓ until all questions are done.";
+      setMessage((solved
+        ? `🎉 ${state.teams[state.winner].name} guessed the phrase: +${money(SOLVE_REWARD)}!`
+        : "The phrase is revealed!") + rest, "good");
+    } else if (solved) {
       setMessage(`🎉 ${state.teams[state.winner].name} guessed the phrase and wins!`, "good");
     } else {
       setMessage("The phrase is revealed!", "good");
@@ -971,7 +1118,7 @@
   }
 
   function revealSolution() {
-    if (!confirm("Reveal the full solution (nobody wins)?")) return;
+    if (!confirm(isMode2() ? "Reveal the full solution (nobody gets the phrase reward)?" : "Reveal the full solution (nobody wins)?")) return;
     finish(null);
   }
 
@@ -996,6 +1143,7 @@
     Object.assign(state, { used: [], letterTeams: {}, solved: false, winner: null, active: 0, log: [],
       qboard: {}, qdata: QDATA || state.qdata });
     state.teams.forEach((t) => (t.money = 0));
+    el.btnStandings.classList.add("hidden");
     save();
     showGame();
   }
@@ -1007,6 +1155,8 @@
     state = null;
     el.vowelModal.classList.add("hidden");
     el.guessModal.classList.add("hidden");
+    el.endModal.classList.add("hidden");
+    el.btnStandings.classList.add("hidden");
     closeQuestion();
     showStart();
   }
@@ -1049,6 +1199,7 @@
   el.btnToWheel.addEventListener("click", goToWheel);
   el.btnShowAnswer.addEventListener("click", showAnswer);
   el.btnQClose.addEventListener("click", closeQuestion);
+  el.btnShowHint.addEventListener("click", showHint);
   el.qImage.addEventListener("click", () => { el.imageZoomImg.src = el.qImage.src; el.imageZoom.classList.remove("hidden"); });
   el.imageZoom.addEventListener("click", () => el.imageZoom.classList.add("hidden"));
   el.btnMusicPlay.addEventListener("click", toggleMusic);
@@ -1060,13 +1211,20 @@
   });
   el.musicAudio.addEventListener("error", () => { if (music.kind === "audio") musicStatus("⚠ Could not play the audio file — check the path in questions.yaml."); });
   el.btnQNobody.addEventListener("click", () => answerQuestion(-1));
+  el.btnStandings.addEventListener("click", () => { if (!modalOpen()) showStandings(false); });
+  el.btnEndClose.addEventListener("click", closeStandings);
   window.addEventListener("resize", () => { if (state) sizeBoard(); });
   document.addEventListener("keydown", (e) => {
     if (!state) return;
+    if (!el.endModal.classList.contains("hidden")) {
+      if (e.key === "Escape" || e.key === "Enter") closeStandings();
+      return;
+    }
     if (el.questionsScreen.classList.contains("active")) {
       if (!el.questionModal.classList.contains("hidden")) {
         if (!el.imageZoom.classList.contains("hidden")) { if (e.key === "Escape") el.imageZoom.classList.add("hidden"); return; }
         if (e.key === "Escape") closeQuestion();
+        else if ((e.key === "h" || e.key === "H") && !el.btnShowHint.classList.contains("hidden")) { e.preventDefault(); showHint(); }
         else if ((e.key === "p" || e.key === "P") && music.kind) { e.preventDefault(); toggleMusic(); }
         else if (e.key === "a" || e.key === "A" || e.code === "Space") { e.preventDefault(); showAnswer(); }
         else if (/^[1-9]$/.test(e.key) && Number(e.key) <= state.teams.length) answerQuestion(Number(e.key) - 1);
