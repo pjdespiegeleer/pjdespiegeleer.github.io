@@ -4,7 +4,8 @@ A static browser game (HTML/CSS/JS, no build step, no server needed).
 
 ## Set up the puzzle
 Open `config.js` and change `sentence` (and optionally `title`, `category`,
-`defaultTeams`, `awards`, `spinCost`, `vowelCost`, `spinSeconds`).
+`defaultTeams`, `awards`, `spinCost`, `vowelCost`, `guessCost`, `spinSeconds`, `gameMode`,
+`solveReward`, `questionPrices`).
 Save and refresh the page.
 
 You can also type a phrase on the start screen (field **Phrase**, hidden by
@@ -13,7 +14,8 @@ in, it overrides the phrase from `config.js` for that game.
 
 ## Play
 1. Open `index.html` in a browser (double-click works) or host it (see below).
-2. Start screen: choose the number of teams (default 2) and their names → **Start game**.
+2. Start screen: choose the number of teams (default 2), their names and the
+   **game mode** (see below) → **Start game**.
 3. Ask a team a question. If correct, click **+€100 / +€200 / +€300** under that
    team depending on the difficulty. A mistake? Click **✕** next to the award in
    *Recent awards* (or **↶ Undo last**).
@@ -21,18 +23,32 @@ in, it overrides the phrase from `config.js` for that game.
    - **SPIN** (€200, or press the space bar) — as often as they can afford.
      Every occurrence of the consonant is revealed and that letter is removed
      from the wheel, so it can't come up again.
-   - **Buy vowel** (€700) — pick A/E/I/O/U (click or type it).
-   - **Guess the phrase** — type the phrase; leading/trailing spaces, double
-     spaces, case, accents and punctuation are ignored. A correct guess wins.
+   - **Buy vowel** (`vowelCost`) — pick A/E/I/O/U (click or type it).
+   - **Guess the phrase** (`guessCost`, €500, paid for every guess, right or
+     wrong; cancelling is free) — type the phrase; leading/trailing spaces, double
+     spaces, case, accents and punctuation are ignored.
 5. Every revealed letter earns the team €100 per occurrence (e.g. 3× E = €300),
    for both spun consonants and bought vowels.
 6. **Next team** (or `N`) passes the turn.
+
+## Game modes
+Chosen on the start screen (default: `gameMode` in `config.js`); the active
+mode is shown at the top of both pages.
+
+- **Mode 1** — the game ends when the phrase is guessed: that team wins.
+- **Mode 2** — the game ends when all questions on the question board are
+  played. Guessing the phrase earns `solveReward` (€2000; undoable via ✕ next
+  to the 💬 award, which hides the phrase again); the wheel is then locked but
+  the questions continue. After the last question the **🏆 Final standings**
+  appear (richest team wins; the phrase is revealed if nobody guessed it).
+  Reopen them with **🏆 Standings** on the question board.
 
 ## Question board
 Click **❓ Question board** (or press `Q`) on the wheel page; **🎡 Wheel**
 (or `W`) goes back. Money is kept per team and shown on both pages.
 
-- 5 categories × 6 questions: two rows of €100, two of €200, two of €300.
+- 5 categories × 6 questions: two rows per price category (`questionPrices` in
+  `config.js`, default €100 / €200 / €300).
 - Click a tile → the question pops up. **Show answer** (or `A`/space) reveals the answer.
 - Click the team that answered correctly (or press `1`, `2`, …): the money is
   awarded automatically and the tile shows the team's colour.
@@ -42,7 +58,7 @@ Click **❓ Question board** (or press `Q`) on the wheel page; **🎡 Wheel**
 
 ### Editing the questions
 Edit `questions.yaml` (category `name` + a list of `question`/`answer`).
-The order sets the price: questions 1–2 = €100, 3–4 = €200, 5–6 = €300.
+The order sets the price: questions 1–2 = 1st `questionPrices` value, 3–4 = 2nd, 5–6 = 3rd.
 
 - **Hosted (GitHub Pages / any web server):** `questions.yaml` is loaded automatically.
 - **Opened by double-click (file://):** browsers block reading local files, so
@@ -51,6 +67,17 @@ The order sets the price: questions 1–2 = €100, 3–4 = €200, 5–6 = €3
 
 The questions are copied into the game when you press **Start game** or
 **↺ Reset board**.
+
+### Hints
+Add `hint:` to any question. A **💡 Show hint** button (key `H`) appears in
+the question and reveals the hint only when you click it. Using the hint lowers
+the reward for that question by `hintPenalty` (default € 100, never below € 0):
+
+```yaml
+      - question: In welke Vlaamse stad woonde de vriendengroep uit W817?
+        hint: Denk aan 't Stad
+        answer: Antwerpen
+```
 
 ### Picture questions
 Add `image:` with the path to a picture file in this folder (relative to

@@ -2,8 +2,8 @@
 #  QUESTION BOARD — edit the questions here
 # =============================================================
 #  5 categories, each with exactly 6 questions.
-#  The prize money is set by position (top to bottom):
-#    1-2: € 100   3-4: € 200   5-6: € 300
+#  The prize money is set by position (top to bottom), see questionPrices in config.js:
+#    1-2: € 100   3-4: € 200   5-6: € 300  (defaults)
 #  Put "quotes" around text that contains a colon (:) or starts with a special character.
 #
 #  Music questions: add  spotify: <song link>  or  audio: music/song.mp3
@@ -13,6 +13,9 @@
 #
 #  Picture questions: add  image: images/my-picture.jpg  (path relative to
 #  index.html; put the file in the "images" folder). Click the picture to enlarge.
+#
+#  Hints: add  hint: <text>  to a question. A "Show hint" button (key H)
+#  then reveals it on demand.
 # =============================================================
 
 categories:
@@ -55,6 +58,8 @@ categories:
       - question: Het aantal covers van 'Baby it's Cold Outside' is niet meer bij te houden. Maar welke artiesten branchten deze speciale versie uit in 2011?
         spotify: https://open.spotify.com/track/6pUybQajuSyPtb4AD1lX6s
         answer: "Astrid & John Bryan"
+        start: 0
+        end: 25
         image: images/pussywagon.jpg
       - question: Dit jaar was natuurlijk ook het jaar van onze trouw. Op welk liedje liep Jasmien naar het altaar?
         answer: Here comes the sun - The Beatles
@@ -63,44 +68,48 @@ categories:
     questions:
       - question: In welk Zuid-Europees land speelde het veertiende seizoen van De Mol (voorjaar 2026) zich af?
         answer: Portugal
-      - question: "Welke komiek nam in augustus 2026 het presentatiestokje over van Philippe Geubels om op Play haar eigen humoristische reeks over typisch Belgische gewoontes te presenteren? Tip: Zoek het niet te ver"
-        answer: Jade Mintjens
       - question: Welke zelfverklaarde womenizer presenteerde afgelopen jaar podcasts en talkshows op alle grote zenders (vrt, vtm en play)?
         answer: Ruben Van Gucht
+      - question: "Welke komiek nam in augustus 2026 het presentatiestokje over van Philippe Geubels om op Play haar eigen humoristische reeks over typisch Belgische gewoontes te presenteren?"
+        hint: "Zoek het niet te ver!"
+        answer: Jade Mintjens
       - question: In kamp Fly nemen Tom Waes en Fly enkele schoolverlaters mee op een avontuurlijke opleiding? Waar vindt dit plaats?
         answer: Corsica
       - question: Sinds 1994 presenteert Ben Crabbé de quiz Blokken. Volgend jaar neemt hij afscheid. Wie wordt zijn opvolger?
         answer: Sven De Leijer
-      - question: "Deze zomer waren we allemaal getuige van enkele mooie romances op VTM, via het programma B&B zoekt lief. Na de opnames onstond er echter een verrassend koppel: Steven & Aurélie. In welke stad woont Steven?"
+      - question: "Deze zomer waren we allemaal getuige van enkele mooie romances op VTM, via het programma B&B zoekt lief. Na de opnames onstond er echter een verrassende (weliswaar kortstondige) romance: Steven & Aurélie. In welke stad woont Steven?"
         answer: Malaga
         image: images/steven.jpg
 
-  - name: Santa & friends
+  - name: Reis rond de wereld
     questions:
-      - question: How many reindeer pull Santa's sleigh (including Rudolph)?
-        answer: "9"
-      - question: Where does Santa Claus live?
-        answer: The North Pole
-      - question: Name Santa's reindeer whose name means "lightning" in Dutch/German.
-        answer: Blitzen (Donder and Blitzen)
-      - question: Which drinks company made Santa's red-and-white image famous in its ads?
-        answer: Coca-Cola
-      - question: What is Santa Claus called in France?
-        answer: Père Noël
-      - question: Of which city was Saint Nicholas the bishop?
-        answer: Myra (in present-day Turkey)
+      - question: Welke rivier vormt gedeeltelijk de grens tussen Frankrijk & België, en mondt uit in de Noordzee?
+        answer: Schelde
+      - question: Wat is de provinciehoofdstad van Henegouwen?
+        answer: Bergen
+      - question: Wat is de hoofdstad van Canada?
+        answer: Ottawa
+      - question: Wat is de naam van dit land
+        image: images/bangladesh.svg
+        answer: Bangladesh
+      - question: Hoeveel tijdzones zijn er in Rusland?
+        answer: 11
+      - question: Geef de naam van dit dit land
+        hint: De vlag lijkt op die van Roemenië, maar de tinten zijn iets donkerder.
+        image: images/Chad.svg
+        answer: Tsjaad
 
-  - name: Winter trivia
+  - name: Oh dierbaar België
     questions:
-      - question: How many sides does a snowflake have?
-        answer: "6"
-      - question: What is frozen water called?
-        answer: Ice
-      - question: On which date is the winter solstice in the Northern Hemisphere (usually)?
-        answer: 21 December
-      - question: Which animal is the largest land carnivore and lives in the Arctic?
-        answer: The polar bear
-      - question: In which country were the 2022 Winter Olympics held?
-        answer: China (Beijing)
-      - question: At what temperature are Celsius and Fahrenheit equal?
-        answer: "-40 degrees"
+      - question: Hoeveel provincies heeft België (Brussel niet meegerekend)?
+        answer: 10
+      - question: Wat is de naam van het volkslied van België?
+        answer: De Brabançonne
+      - question: Welke Belgische stad wordt ook wel eens de suikerstad genoemd?
+        answer: Tienen
+      - question: In 1830 verklaarde België zich onafhankelijk van Nederland. Leopold I werd de eerste koning van België, maar in welk land werd hij geboren?
+        answer: Duitsland
+      - question: In 2010-2011 werd België wereldkampioen!! in regeringsvorming... Hoeveel dagen duurde de formatie? (Je mag er 50 dagen naastzitten)
+        answer: 541
+      - question: De laatste Olympische spelen die in België werden gehouden, vonden plaats in Antwerpen. In welk jaar was dat?
+        answer: 1920

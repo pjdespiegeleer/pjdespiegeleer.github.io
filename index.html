@@ -22,6 +22,14 @@
 
       <div id="team-inputs" class="team-inputs"></div>
 
+      <div class="mode-field">
+        <span class="mode-label">Game mode</span>
+        <div class="mode-toggle" role="radiogroup">
+          <label><input type="radio" name="game-mode" value="1"><span>1 · Game ends when the phrase is guessed</span></label>
+          <label><input type="radio" name="game-mode" value="2"><span id="mode2-text">2 · Game ends after all questions</span></label>
+        </div>
+      </div>
+
       <div class="phrase-field">
         <label for="phrase-input">Phrase <small>(optional — leave empty to use config.js)</small></label>
         <div class="phrase-row">
@@ -48,6 +56,7 @@
   <section id="game-screen" class="screen">
     <header class="topbar">
       <h1 id="game-title">Wheel of Fortune</h1>
+      <span class="mode-badge"></span>
       <div class="topbar-buttons">
         <button id="btn-to-questions" class="btn btn-nav" title="Go to the question board (Q)">❓ Question board</button>
         <button id="btn-reset-board" class="btn btn-small" title="Hide all letters and reset scores, keep teams">↺ Reset board</button>
@@ -94,7 +103,9 @@
   <section id="questions-screen" class="screen">
     <header class="topbar">
       <h1 id="questions-title">Question board</h1>
+      <span class="mode-badge"></span>
       <div class="topbar-buttons">
+        <button id="btn-standings" class="btn btn-small hidden" title="Show the final standings">🏆 Standings</button>
         <button id="btn-to-wheel" class="btn btn-nav" title="Go to the wheel (W)">🎡 Wheel</button>
       </div>
     </header>
@@ -118,7 +129,9 @@
         </div>
         <div id="q-music-status" class="hint"></div>
       </div>
+      <p id="q-hint" class="q-hint hidden"></p>
       <p id="q-answer" class="q-answer hidden"></p>
+      <button id="btn-show-hint" class="btn btn-small hidden" title="Show the hint (H)">💡 Show hint</button>
       <button id="btn-show-answer" class="btn btn-secondary">Show answer 👀</button>
       <p class="hint">Who answered correctly? The money is awarded automatically.</p>
       <div id="q-teams" class="q-teams"></div>
@@ -157,6 +170,17 @@
         <button id="btn-guess-cancel" class="btn btn-small">Cancel</button>
         <button id="btn-guess-ok" class="btn btn-primary">Check ✔</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= FINAL STANDINGS (game mode 2) ================= -->
+  <div id="end-modal" class="modal hidden">
+    <div class="card modal-card end-card">
+      <h2>🏆 Final standings</h2>
+      <p id="end-winner" class="end-winner"></p>
+      <ol id="end-ranking" class="end-ranking"></ol>
+      <p id="end-phrase" class="hint"></p>
+      <button id="btn-end-close" class="btn btn-small modal-cancel">Close</button>
     </div>
   </div>
 

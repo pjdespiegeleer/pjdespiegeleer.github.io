@@ -280,3 +280,26 @@ select, input[type="text"] {
 .image-zoom { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.92); cursor: zoom-out; }
 .image-zoom img { max-width: 96vw; max-height: 96vh; object-fit: contain; border-radius: 8px; }.hint.warn { color: #ffd479; opacity: 1; }
 .question-card { max-height: 96vh; overflow-y: auto; }
+
+/* ---------- Question hints ---------- */
+.q-hint { font-size: clamp(1.05rem, 2vw, 1.4rem); color: #ffd479; background: rgba(0,0,0,.3); border: 2px dashed #ffd479; border-radius: 10px; padding: .5rem 1rem; margin: 0 0 1rem; animation: pop .3s ease; }
+#btn-show-hint { margin-right: .5rem; }
+
+/* ---------- Game mode ---------- */
+.mode-field { text-align: left; margin-top: .8rem; }
+.mode-label { display: block; margin-bottom: .3rem; }
+.mode-toggle { display: flex; flex-direction: column; gap: .35rem; }
+.mode-toggle label { display: flex; align-items: center; gap: .5rem; cursor: pointer; padding: .45rem .7rem; border-radius: 8px; border: 2px solid rgba(255,255,255,.25); background: rgba(0,0,0,.15); }
+.mode-toggle label:has(input:checked) { border-color: var(--gold); background: rgba(244,197,66,.18); }
+.mode-toggle input { accent-color: var(--gold); }
+.mode-badge { margin-left: 1rem; margin-right: auto; font-size: .85rem; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold); white-space: nowrap; }
+
+/* ---------- Final standings ---------- */
+.end-card { min-width: min(520px, 92vw); }
+.end-winner { font-size: 1.6rem; font-weight: 700; color: var(--gold); margin: .4rem 0 1rem; }
+.end-ranking { list-style: none; padding: 0; margin: 0 0 1rem; counter-reset: rank; }
+.end-ranking li { counter-increment: rank; display: flex; align-items: center; gap: .6rem; padding: .5rem .8rem; margin: .3rem 0; border-radius: 8px; background: rgba(255,255,255,.08); font-size: 1.2rem; }
+.end-ranking li::before { content: counter(rank) "."; width: 1.6em; font-weight: 700; color: var(--gold); }
+.end-ranking li:first-child { background: rgba(244,197,66,.25); font-size: 1.4rem; }
+.end-name { flex: 1; text-align: left; }
+.end-money { font-weight: 700; }
