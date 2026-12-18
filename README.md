@@ -4,7 +4,7 @@ A static browser game (HTML/CSS/JS, no build step, no server needed).
 
 ## Set up the puzzle
 Open `config.js` and change `sentence` (and optionally `title`, `category`,
-`defaultTeams`, `awards`, `spinCost`, `vowelCost`, `guessCost`, `spinSeconds`, `gameMode`,
+`defaultTeams`, `questionsFile`, `awards`, `spinCost`, `vowelCost`, `vowelWheel`, `guessCost`, `spinSeconds`, `gameMode`,
 `solveReward`, `questionPrices`).
 Save and refresh the page.
 
@@ -23,7 +23,11 @@ in, it overrides the phrase from `config.js` for that game.
    - **SPIN** (€200, or press the space bar) — as often as they can afford.
      Every occurrence of the consonant is revealed and that letter is removed
      from the wheel, so it can't come up again.
-   - **Buy vowel** (`vowelCost`) — pick A/E/I/O/U (click or type it).
+   - **Buy vowel** (`vowelCost`, or press `V`, or click SPIN on the small vowel
+     wheel) — spins the **vowel wheel** (A/E/I/O/U); the vowel it lands on is
+     revealed and removed from that wheel. Prefer letting teams choose their
+     vowel? Set `vowelWheel: false` in `config.js` to get a pick-a-vowel pop-up
+     instead (the vowel wheel is then hidden).
    - **Guess the phrase** (`guessCost`, €500, paid for every guess, right or
      wrong; cancelling is free) — type the phrase; leading/trailing spaces, double
      spaces, case, accents and punctuation are ignored.
@@ -62,10 +66,15 @@ Click **❓ Question board** (or press `Q`) on the wheel page; **🎡 Wheel**
 Edit `questions.yaml` (category `name` + a list of `question`/`answer`).
 The order sets the price: questions 1–2 = 1st `questionPrices` value, 3–4 = 2nd, 5–6 = 3rd.
 
-- **Hosted (GitHub Pages / any web server):** `questions.yaml` is loaded automatically.
+Want a different question set (e.g. one per party)? Put another YAML file next
+to `index.html` (or in a subfolder) and point `questionsFile` in `config.js` to
+it, e.g. `questionsFile: "questions/kerst2026.yaml"`.
+
+- **Hosted (GitHub Pages / any web server):** the `questionsFile` is loaded automatically.
 - **Opened by double-click (file://):** browsers block reading local files, so
-  click **📂 Load questions.yaml…** on the start screen once. The browser
-  remembers it; load it again after changing the file.
+  click **📂 Load questions.yaml…** (shows your `questionsFile` name) on the
+  start screen once. The browser remembers it; load it again after changing the
+  file or after switching `questionsFile`.
 
 The questions are copied into the game when you press **Start game** or
 **↺ Reset board**.

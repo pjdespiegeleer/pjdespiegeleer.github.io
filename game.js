@@ -29,6 +29,8 @@
   const QUESTIONS_CACHE_KEY = "wof-christmas-questions";
   const TEAM_COLORS = ["#e74c3c", "#3498db", "#f1c40f", "#9b59b6", "#1abc9c", "#e67e22", "#ecf0f1", "#ff69b4"];
   const SEGMENT_COLORS = ["#c0392b", "#1e8449", "#d4ac0d", "#1f618d", "#a93226", "#117a65", "#b9770e", "#6c3483"];
+  const VOWEL_COLORS = ["#8e44ad", "#16a085", "#d35400", "#2471a3", "#c0392b"];
+  const USE_VOWEL_WHEEL = CFG.vowelWheel !== false;
   const SPIN_COST = Number(CFG.spinCost) || 0;
   const VOWEL_COST = Number(CFG.vowelCost) || 0;
   const GUESS_COST = Math.max(0, Number(CFG.guessCost) || 0);
@@ -82,7 +84,8 @@
     qMusicStatus: $("q-music-status"), musicAudio: $("music-audio"), spotifyEmbed: $("spotify-embed"),
     btnShowAnswer: $("btn-show-answer"), qTeams: $("q-teams"), btnQClose: $("btn-q-close"), btnQNobody: $("btn-q-nobody"),
     endModal: $("end-modal"), endWinner: $("end-winner"), endRanking: $("end-ranking"), endPhrase: $("end-phrase"),
-    btnEndClose: $("btn-end-close"), btnStandings: $("btn-standings"), btnStandingsWheel: $("btn-standings-wheel"), mode2Text: $("mode2-text"),
+    btnEndClose: $("btn-end-close"), btnStandings: $("btn-standings"), btnStandingsWheel: $("btn-standings-wheel"), vowelWheel: $("vowel-wheel"), btnSpinVowel: $("btn-spin-vowel"),
+    vowelWheelBox: $("vowel-wheel-box"), vowelWheelLabel: $("vowel-wheel-label"), mode2Text: $("mode2-text"),
     snow: $("snow"), confetti: $("confetti")
   };
 
@@ -91,6 +94,7 @@
   let state = null;
   let spinning = false;
   let rotation = 0;
+  let vowelRotation = 0;
 
   const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } };
   const load = () => {
@@ -192,15 +196,31 @@
   function setQuestions(text, source) {
     QDATA = parseQuestions(text);
     QSOURCE = source;
-    try { localStorage.setItem(QUESTIONS_CACHE_KEY, text); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(QUESTIONS_CACHE_KEY, JSON.stringify({ name: fileName(source), text })); } catch (e) { /* ignore */ }
     updateQuestionsInfo();
   }
 
+  const fileName = (path) => String(path || "").split(/[\\/]/).pop().toLowerCase();
+
+  // Last loaded questions; only used when it belongs to the file set in config.js.
+  function cachedQuestions() {
+    let raw = null;
+    try { raw = localStorage.getItem(QUESTIONS_CACHE_KEY); } catch (e) { /* ignore */ }
+    if (!raw) return null;
+    let entry;
+    try { entry = JSON.parse(raw); } catch (e) { entry = null; }
+    if (!entry || typeof entry.text !== "string") entry = { name: "questions.yaml", text: raw }; // older cache format
+    return entry.name === fileName(CFG.questionsFile) ? entry.text : null;
+  }
+
   async function loadQuestionsAuto() {
-    let text = null;
+    const label = `📂 Load ${fileName(CFG.questionsFile) || "questions file"}…`;
+    el.btnLoadQuestions.textContent = label;
+    let text = null, missing = false;
     try {
       const res = await fetch(CFG.questionsFile + "?t=" + Date.now(), { cache: "no-store" });
       if (res.ok) text = await res.text();
+      else missing = location.protocol.startsWith("http") && res.status === 404;
     } catch (e) {
       // Opened as a local file (file://): browsers block fetch. Fall back to the last loaded copy.
     }
@@ -208,12 +228,16 @@
       try { setQuestions(text, CFG.questionsFile); } catch (e) { showQuestionsError(e); }
       return;
     }
-    let cached = null;
-    try { cached = localStorage.getItem(QUESTIONS_CACHE_KEY); } catch (e) { /* ignore */ }
+    const cached = cachedQuestions();
     if (cached) {
-      try { setQuestions(cached, "saved copy — reload the file if you changed it"); return; } catch (e) { /* ignore */ }
+      try {
+        QDATA = parseQuestions(cached);
+        QSOURCE = `saved copy of ${fileName(CFG.questionsFile)} — reload the file if you changed it`;
+        updateQuestionsInfo();
+        return;
+      } catch (e) { /* ignore */ }
     }
-    updateQuestionsInfo();
+    updateQuestionsInfo(missing);
   }
 
   function loadQuestionsFromFile() {
@@ -238,11 +262,13 @@
     alert("Could not read the questions file:\n\n" + (e && e.message ? e.message : e));
   }
 
-  function updateQuestionsInfo() {
+  function updateQuestionsInfo(missing = false) {
     el.questionsInfo.classList.toggle("warn", !QDATA);
     if (QDATA) {
       const n = QDATA.categories.reduce((s, c) => s + c.questions.length, 0);
       el.questionsInfo.textContent = `Question board: ${QDATA.categories.length} categories, ${n} questions (from ${QSOURCE}).`;
+    } else if (missing) {
+      el.questionsInfo.textContent = `⚠ ${CFG.questionsFile} was not found — check questionsFile in config.js.`;
     } else {
       el.questionsInfo.textContent = `⚠ ${CFG.questionsFile} could not be loaded automatically (the browser blocks this ` +
         "when the game is opened as a local file). Click the button below to load it.";
@@ -304,8 +330,8 @@
     el.gameScreen.classList.add("active");
     el.category.textContent = CFG.category || "";
     rotation = 0;
-    el.wheel.style.transition = "none";
-    el.wheel.style.transform = "rotate(0deg)";
+    resetWheelRotation();
+    el.vowelWheelBox.classList.toggle("hidden", !USE_VOWEL_WHEEL);
     buildBoard();
     renderAll();
     renderModeBadge();
@@ -364,7 +390,7 @@
       p.textContent = `No questions loaded. Load ${CFG.questionsFile} to fill the board.`;
       const b = document.createElement("button");
       b.className = "btn btn-primary";
-      b.textContent = "📂 Load questions.yaml…";
+      b.textContent = el.btnLoadQuestions.textContent;
       b.addEventListener("click", () => el.questionsFile.click());
       p.append(document.createElement("br"), b);
       el.qboard.append(p);
@@ -720,6 +746,10 @@
     el.btnSpin.disabled = busy || state.solved || wheelLetters().length === 0 || team.money < SPIN_COST;
     el.btnSpin.title = team.money < SPIN_COST ? `Not enough money (spin costs ${money(SPIN_COST)})` : `Spin for ${money(SPIN_COST)} (space bar)`;
     el.btnVowel.disabled = busy || state.solved || vowelsLeft().length === 0 || team.money < VOWEL_COST;
+    el.btnVowel.title = team.money < VOWEL_COST ? `Not enough money (a vowel costs ${money(VOWEL_COST)})`
+      : USE_VOWEL_WHEEL ? `Spin the vowel wheel for ${money(VOWEL_COST)} (V)` : `Choose a vowel for ${money(VOWEL_COST)} (V)`;
+    el.btnSpinVowel.disabled = el.btnVowel.disabled;
+    el.btnSpinVowel.title = el.btnVowel.title;
     el.btnGuess.disabled = busy || state.solved || team.money < GUESS_COST;
     el.btnGuess.title = team.money < GUESS_COST ? `Not enough money (guessing costs ${money(GUESS_COST)})` : `Guess the full phrase for ${money(GUESS_COST)}`;
     el.btnNextTeam.disabled = busy;
@@ -913,10 +943,16 @@
     }
   }
 
-  // ---------- Wheel (only consonants not yet drawn) ----------
+  // ---------- Wheels (consonants / vowels not yet drawn) ----------
   function drawWheel() {
-    const segments = wheelLetters();
-    const canvas = el.wheel;
+    drawWheelOn(el.wheel, wheelLetters(), (l) => SEGMENT_COLORS[CONSONANTS.indexOf(l) % SEGMENT_COLORS.length]);
+    if (USE_VOWEL_WHEEL) {
+      drawWheelOn(el.vowelWheel, vowelsLeft(), (l) => VOWEL_COLORS[VOWELS.indexOf(l) % VOWEL_COLORS.length], 90);
+      el.vowelWheelLabel.textContent = `Vowels · ${money(VOWEL_COST)}`;
+    }
+  }
+
+  function drawWheelOn(canvas, segments, colorOf, hubRadius = 70) {
     const dpr = window.devicePixelRatio || 1;
     const size = 600;
     canvas.width = size * dpr;
@@ -940,7 +976,7 @@
       ctx.moveTo(r, r);
       ctx.arc(r, r, r - 2, start, start + seg);
       ctx.closePath();
-      ctx.fillStyle = SEGMENT_COLORS[CONSONANTS.indexOf(label) % SEGMENT_COLORS.length];
+      ctx.fillStyle = colorOf(label);
       ctx.fill();
       if (segments.length > 1) {
         ctx.strokeStyle = "#f4c542";
@@ -951,10 +987,10 @@
       ctx.translate(r, r);
       ctx.rotate(start + seg / 2);
       ctx.fillStyle = "#fff";
-      ctx.font = `bold ${segments.length > 6 ? 40 : 56}px 'Segoe UI', sans-serif`;
+      ctx.font = `bold ${segments.length > 6 ? 40 : 80}px 'Segoe UI', sans-serif`;
       ctx.shadowColor = "rgba(0,0,0,.6)";
       ctx.shadowBlur = 4;
-      ctx.translate(r - 50, 0);
+      ctx.translate(r - (segments.length > 6 ? 50 : 75), 0);
       ctx.rotate(Math.PI / 2);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -963,9 +999,26 @@
     });
 
     ctx.beginPath();
-    ctx.arc(r, r, 70, 0, Math.PI * 2);
+    ctx.arc(r, r, hubRadius, 0, Math.PI * 2);
     ctx.fillStyle = "#f4c542";
     ctx.fill();
+  }
+
+  // Spins a wheel element to a random segment; returns the chosen index, the new rotation and the duration.
+  function animateSpin(wheelEl, currentRotation, count) {
+    const segDeg = 360 / count;
+    const idx = Math.floor(Math.random() * count);
+    const angle = idx * segDeg + segDeg * (0.15 + 0.7 * Math.random());
+    const current = ((currentRotation % 360) + 360) % 360;
+    const delta = ((360 - angle) - current + 720) % 360;
+    const newRotation = currentRotation + 360 * (5 + Math.floor(Math.random() * 3)) + delta;
+
+    const secs = Math.max(1, Number(CFG.spinSeconds) || 5);
+    wheelEl.style.transition = `transform ${secs}s cubic-bezier(0.15, 0.6, 0.1, 1)`;
+    wheelEl.style.transform = `rotate(${newRotation}deg)`;
+    let t = 0, gap = 0.04;
+    while (t < secs - 0.3) { tone(600, 0.03, "square", t, 0.04); t += gap; gap *= 1.07; }
+    return { idx, rotation: newRotation, secs };
   }
 
   function spin() {
@@ -980,19 +1033,9 @@
     save(); renderTeams(); updateControls();
     setMessage(`${team.name} pays ${money(SPIN_COST)} and spins… 🎡`);
 
-    const segDeg = 360 / segments.length;
-    const idx = Math.floor(Math.random() * segments.length);
-    const angle = idx * segDeg + segDeg * (0.15 + 0.7 * Math.random());
-    const current = ((rotation % 360) + 360) % 360;
-    const delta = ((360 - angle) - current + 720) % 360;
-    rotation += 360 * (5 + Math.floor(Math.random() * 3)) + delta;
-
-    const secs = Math.max(1, Number(CFG.spinSeconds) || 5);
-    el.wheel.style.transition = `transform ${secs}s cubic-bezier(0.15, 0.6, 0.1, 1)`;
-    el.wheel.style.transform = `rotate(${rotation}deg)`;
-    let t = 0, gap = 0.04;
-    while (t < secs - 0.3) { tone(600, 0.03, "square", t, 0.04); t += gap; gap *= 1.07; }
-    setTimeout(() => { spinning = false; applyLetter(segments[idx], team); }, secs * 1000 + 150);
+    const res = animateSpin(el.wheel, rotation, segments.length);
+    rotation = res.rotation;
+    setTimeout(() => { spinning = false; applyLetter(segments[res.idx], team); }, res.secs * 1000 + 150);
   }
 
   function applyLetter(letter, team) {
@@ -1020,11 +1063,35 @@
 
   function resetWheelRotation() {
     rotation = 0;
-    el.wheel.style.transition = "none";
-    el.wheel.style.transform = "rotate(0deg)";
+    vowelRotation = 0;
+    for (const w of [el.wheel, el.vowelWheel]) {
+      w.style.transition = "none";
+      w.style.transform = "rotate(0deg)";
+    }
   }
 
   // ---------- Buy a vowel ----------
+  function buyVowelAction() {
+    if (USE_VOWEL_WHEEL) spinVowel(); else openVowelModal();
+  }
+
+  function spinVowel() {
+    if (spinning || !state || state.solved || modalOpen()) return;
+    const team = activeTeam();
+    const segments = vowelsLeft();
+    if (segments.length === 0) { setMessage("All vowels have been drawn — spin the wheel or guess!", "bad"); return; }
+    if (team.money < VOWEL_COST) { setMessage(`${team.name} needs ${money(VOWEL_COST)} for a vowel (has ${money(team.money)}).`, "bad"); sndBad(); return; }
+
+    team.money -= VOWEL_COST;
+    spinning = true;
+    save(); renderTeams(); updateControls();
+    setMessage(`${team.name} pays ${money(VOWEL_COST)} for a vowel and spins the vowel wheel… 🎡`);
+
+    const res = animateSpin(el.vowelWheel, vowelRotation, segments.length);
+    vowelRotation = res.rotation;
+    setTimeout(() => { spinning = false; applyLetter(segments[res.idx], team); }, res.secs * 1000 + 150);
+  }
+
   function openVowelModal() {
     if (spinning || state.solved || modalOpen()) return;
     const team = activeTeam();
@@ -1185,7 +1252,8 @@
   });
   el.btnSpin.addEventListener("click", spin);
   el.btnNextTeam.addEventListener("click", nextTeam);
-  el.btnVowel.addEventListener("click", openVowelModal);
+  el.btnVowel.addEventListener("click", buyVowelAction);
+  el.btnSpinVowel.addEventListener("click", spinVowel);
   el.btnVowelCancel.addEventListener("click", closeVowelModal);
   el.btnGuess.addEventListener("click", openGuessModal);
   el.btnGuessOk.addEventListener("click", submitGuess);
@@ -1248,6 +1316,7 @@
     }
     if (e.target.tagName === "INPUT") return;
     if (e.code === "Space") { e.preventDefault(); spin(); }
+    if (e.key === "v" || e.key === "V") buyVowelAction();
     if (e.key === "n" || e.key === "N") nextTeam();
     if (e.key === "q" || e.key === "Q") goToQuestions();
   });

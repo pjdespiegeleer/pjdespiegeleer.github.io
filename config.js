@@ -3,15 +3,19 @@
 // ============================================================
 window.GAME_CONFIG = {
   // Title shown on the start screen and in the header.
-  title: "Wheel of Fortune — D-Team Edition",
+  title: "Wheel of Fortune — Christmas Edition",
 
   // The sentence the audience has to guess.
   // Letters (also accented ones like é, ë) are hidden; spaces and
   // punctuation (, . ! ? ' - etc.) are always shown.
-  sentence: "Miljaar, ik zit weer vast in de merge file op maandagochtend!",
+  sentence: "De kalkoen is hopelijk bijna gaar tijdens het kerstfeest in Rotselaar!",
 
   // Optional hint/category shown above the board (leave "" for none).
   category: "",
+
+  // YAML file with the questions for the question board (path relative to index.html,
+  // e.g. "questions.yaml" or "questions/kerst2026.yaml").
+  questionsFile: "questions_hermans.yaml",
 
   // Default team names pre-filled on the start screen
   // (the number of names = default number of teams).
@@ -36,7 +40,10 @@ window.GAME_CONFIG = {
   // Money (in euro).
   awards: [100, 200, 300],   // manual buttons to reward a correct answer
   spinCost: 200,             // price of one spin of the wheel
-  vowelCost: 1000,            // price of buying one vowel
+  vowelCost: 800,            // price of buying one vowel
+  // true  = buying a vowel spins the separate vowel wheel (random vowel, removed afterwards)
+  // false = buying a vowel lets the team choose one in a pop-up (no vowel wheel shown)
+  vowelWheel: true,
   guessCost: 500,            // price of one guess of the full phrase (right or wrong)
   letterReward: 100,         // earned per occurrence of a revealed letter
 
