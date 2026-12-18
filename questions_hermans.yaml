@@ -39,11 +39,6 @@ categories:
       # Music question: add a "spotify" link (Spotify → Share → Copy Song Link).
       # The song plays through a hidden player, so the title/artist stay secret.
       # Optional "start" / "end" = seconds to start / stop playing.
-      - question: 🎵 Naam van Artiest en liedje!
-        spotify: https://open.spotify.com/track/4Rin9yz8fuTDI0fLGqngFT
-        answer: Choosin' Texas - Ella Langley
-        start: 0
-        end: 25
       - question: 🎵 Enkel de artiest is genoeg!
         spotify: https://open.spotify.com/track/7eYzn1CuiJK6VvUhf8zA6k
         start: 0
@@ -54,6 +49,9 @@ categories:
         answer: "1994"
       - question: In 2024 kwam de film 'A complete unknown' uit, de biopic van Bob Dylan. Hoeveel albums heeft Bob Dylan tot nu toe uitgebracht? Je mag er 5 naastzitten.
         answer: "40"
+      - question: 🎵 Naam van Artiest en liedje!
+        spotify: https://open.spotify.com/track/4Rin9yz8fuTDI0fLGqngFT
+        answer: Choosin' Texas - Ella Langley
       - question: Het aantal covers van 'Baby it's Cold Outside' is niet meer bij te houden. Maar welke artiesten branchten deze speciale versie uit in 2011?
         spotify: https://open.spotify.com/track/6pUybQajuSyPtb4AD1lX6s
         answer: "Astrid & John Bryan"
