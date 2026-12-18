@@ -35,13 +35,15 @@ in, it overrides the phrase from `config.js` for that game.
 Chosen on the start screen (default: `gameMode` in `config.js`); the active
 mode is shown at the top of both pages.
 
-- **Mode 1** — the game ends when the phrase is guessed: that team wins.
-- **Mode 2** — the game ends when all questions on the question board are
-  played. Guessing the phrase earns `solveReward` (€2000; undoable via ✕ next
-  to the 💬 award, which hides the phrase again); the wheel is then locked but
-  the questions continue. After the last question the **🏆 Final standings**
-  appear (richest team wins; the phrase is revealed if nobody guessed it).
-  Reopen them with **🏆 Standings** on the question board.
+In both modes the game only ends when the phrase is guessed (or revealed with
+**Reveal solution**). When all questions are played, the game simply continues
+on the wheel.
+
+- **Mode 1** — the team that guesses the phrase wins.
+- **Mode 2** — guessing the phrase earns `solveReward` (€2000) and ends the
+  game: the **🏆 Final standings** appear and the richest team wins. Reopen them
+  with **🏆 Standings** (wheel page or question board). Made a mistake? Click
+  ✕ next to the 💬 award in *Recent awards* to hide the phrase again and continue.
 
 ## Question board
 Click **❓ Question board** (or press `Q`) on the wheel page; **🎡 Wheel**

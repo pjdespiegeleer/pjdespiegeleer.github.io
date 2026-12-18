@@ -28,10 +28,10 @@ categories:
       - question: Welk programma werd gepresenteerd door deze enge meneer?
         answer: Hart, Ster en Driehoek
         image: images/griezelverhalen.jpg
+      - question: Wie vertolkte de rol van Mega Mindy?
+        answer: Free Souffriau
       - question: In welke Vlaamse stad woonde de dolblije vriendengroep uit de cult-sitcom W817?
         answer: Antwerpen
-      - question: In welk jaar werd het dagelijkse Ketnet-jeugdjournaal Karrewiet voor het eerst uitgezonden?
-        answer: "2002"
       - question: Welke 3 vormen konden er uit de ketnetkroket komen?
         answer: Hart, Ster en Driehoek
 
@@ -50,7 +50,7 @@ categories:
         start: 0
         end: 15
         answer: RAYE
-      - question: Iedereen kent natuurlijk deze hit van Mariah Carey. Maar in welk jaar is deze uitgebracht?
+      - question: Iedereen kent natuurlijk deze hit van Mariah Carey. Maar in welk jaar is deze uitgebracht (je mag er 2 jaar naastzitten)?
         spotify: https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn
         answer: "1994"
       - question: In 2024 kwam de film 'A complete unknown' uit, de biopic van Bob Dylan. Hoeveel albums heeft Bob Dylan tot nu toe uitgebracht? Je mag er 5 naastzitten.
@@ -83,8 +83,6 @@ categories:
 
   - name: Reis rond de wereld
     questions:
-      - question: Welke rivier vormt gedeeltelijk de grens tussen Frankrijk & België, en mondt uit in de Noordzee?
-        answer: Schelde
       - question: Wat is de provinciehoofdstad van Henegouwen?
         answer: Bergen
       - question: Wat is de hoofdstad van Canada?
@@ -92,6 +90,9 @@ categories:
       - question: Wat is de naam van dit land
         image: images/bangladesh.webp
         answer: Bangladesh
+      - question: Wat is de naam van dit land
+        image: images/uruguay.svg
+        answer: Uruguay
       - question: Hoeveel tijdzones zijn er in Rusland?
         answer: 11
       - question: Geef de naam van dit dit land

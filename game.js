@@ -82,7 +82,7 @@
     qMusicStatus: $("q-music-status"), musicAudio: $("music-audio"), spotifyEmbed: $("spotify-embed"),
     btnShowAnswer: $("btn-show-answer"), qTeams: $("q-teams"), btnQClose: $("btn-q-close"), btnQNobody: $("btn-q-nobody"),
     endModal: $("end-modal"), endWinner: $("end-winner"), endRanking: $("end-ranking"), endPhrase: $("end-phrase"),
-    btnEndClose: $("btn-end-close"), btnStandings: $("btn-standings"), mode2Text: $("mode2-text"),
+    btnEndClose: $("btn-end-close"), btnStandings: $("btn-standings"), btnStandingsWheel: $("btn-standings-wheel"), mode2Text: $("mode2-text"),
     snow: $("snow"), confetti: $("confetti")
   };
 
@@ -143,7 +143,7 @@
     el.teamCount.addEventListener("change", renderTeamInputs);
     renderTeamInputs();
 
-    el.mode2Text.textContent = `2 · Game ends after all questions (guessing the phrase earns ${money(SOLVE_REWARD)})`;
+    el.mode2Text.textContent = `2 · Game ends when the phrase is guessed (+${money(SOLVE_REWARD)}), richest team wins`;
     const modeRadio = document.querySelector(`input[name="game-mode"][value="${DEFAULT_MODE}"]`);
     if (modeRadio) modeRadio.checked = true;
 
@@ -315,7 +315,7 @@
 
   function renderModeBadge() {
     const text = isMode2()
-      ? `Mode 2 · ends after all questions · phrase earns ${money(SOLVE_REWARD)}`
+      ? `Mode 2 · ends when the phrase is guessed (+${money(SOLVE_REWARD)}) · richest team wins`
       : "Mode 1 · ends when the phrase is guessed";
     document.querySelectorAll(".mode-badge").forEach((b) => (b.textContent = text));
   }
@@ -332,7 +332,9 @@
     if (!state || spinning || modalOpen()) return;
     el.gameScreen.classList.remove("active");
     el.questionsScreen.classList.add("active");
-    el.qbMessage.textContent = isMode2() && allQuestionsPlayed() ? "All questions are played — see the 🏆 standings!" : "Pick a category and an amount!";
+    el.qbMessage.textContent = state.solved
+      ? (isMode2() ? "The game is over — see the 🏆 standings!" : "The game is over!")
+      : allQuestionsPlayed() ? "All questions are played — go to the wheel 🎡: the game continues until the phrase is guessed!" : "Pick a category and an amount!";
     el.qbMessage.className = "qb-message";
     renderQuestionBoard();
   }
@@ -352,7 +354,7 @@
 
   function renderQuestionBoard() {
     el.questionsTitle.textContent = "❓ Question board";
-    el.btnStandings.classList.toggle("hidden", !(isMode2() && allQuestionsPlayed()));
+    el.btnStandings.classList.toggle("hidden", !(isMode2() && state.solved));
     renderQbTeams();
     el.qboard.innerHTML = "";
     const data = state.qdata;
@@ -548,6 +550,11 @@
 
   function openQuestion(c, r) {
     if (modalOpen()) return;
+    if (state.solved) {
+      el.qbMessage.textContent = "The game is over — the phrase has been guessed. Start a new game or reset the board.";
+      el.qbMessage.className = "qb-message";
+      return;
+    }
     const cat = state.qdata.categories[c];
     const q = cat.questions[r];
     if (state.qboard[qKey(c, r)] !== undefined &&
@@ -645,10 +652,12 @@
       el.qbMessage.className = "qb-message bad";
     }
     renderQuestionBoard();
-    if (isMode2() && allQuestionsPlayed()) setTimeout(endGameMode2, 600);
+    if (allQuestionsPlayed() && !state.solved) {
+      el.qbMessage.textContent += " All questions are played — go to the wheel 🎡: the game continues until the phrase is guessed!";
+    }
   }
 
-  // ---------- Game mode 2: end after all questions ----------
+  // ---------- Question board progress ----------
   const totalQuestions = () => (state.qdata ? state.qdata.categories.reduce((n, c) => n + c.questions.length, 0) : 0);
   const allQuestionsPlayed = () => {
     const total = totalQuestions();
@@ -657,18 +666,6 @@
     state.qdata.categories.forEach((c, ci) => c.questions.forEach((q, ri) => { if (qKey(ci, ri) in state.qboard) played++; }));
     return played >= total;
   };
-
-  function endGameMode2() {
-    if (!state.solved) {
-      // Nobody guessed the phrase: reveal it now, without a reward.
-      state.solved = true;
-      state.winner = null;
-      save();
-      buildBoard();
-      renderAll();
-    }
-    showStandings(true);
-  }
 
   function showStandings(celebrate) {
     const ranked = state.teams.map((t, i) => ({ t, i })).sort((a, b) => b.t.money - a.t.money);
@@ -727,6 +724,7 @@
     el.btnGuess.title = team.money < GUESS_COST ? `Not enough money (guessing costs ${money(GUESS_COST)})` : `Guess the full phrase for ${money(GUESS_COST)}`;
     el.btnNextTeam.disabled = busy;
     el.btnSolve.disabled = busy || state.solved;
+    el.btnStandingsWheel.classList.toggle("hidden", !(isMode2() && state.solved));
     el.btnUndo.disabled = busy || state.log.length === 0;
   }
 
@@ -859,6 +857,7 @@
     if (entry.solve && state.winner === entry.team) {
       state.solved = false;
       state.winner = null;
+      el.btnStandings.classList.add("hidden");
       buildBoard();
       renderLetters();
     }
@@ -1100,15 +1099,15 @@
     [...el.board.querySelectorAll(".tile[data-letter]")].forEach((t) => t.classList.add("revealed"));
     announceWinner(true);
     updateControls();
+    if (isMode2()) setTimeout(() => { if (state.solved && !modalOpen()) showStandings(false); }, 1800);
   }
 
   function announceWinner(celebrate) {
     const solved = state.winner !== null && state.winner !== undefined;
     if (isMode2()) {
-      const rest = allQuestionsPlayed() ? " All questions are played — see the 🏆 standings!" : " Keep playing the question board ❓ until all questions are done.";
       setMessage((solved
         ? `🎉 ${state.teams[state.winner].name} guessed the phrase: +${money(SOLVE_REWARD)}!`
-        : "The phrase is revealed!") + rest, "good");
+        : "The phrase is revealed!") + " The game is over — the richest team wins (🏆 standings).", "good");
     } else if (solved) {
       setMessage(`🎉 ${state.teams[state.winner].name} guessed the phrase and wins!`, "good");
     } else {
@@ -1212,6 +1211,7 @@
   el.musicAudio.addEventListener("error", () => { if (music.kind === "audio") musicStatus("⚠ Could not play the audio file — check the path in questions.yaml."); });
   el.btnQNobody.addEventListener("click", () => answerQuestion(-1));
   el.btnStandings.addEventListener("click", () => { if (!modalOpen()) showStandings(false); });
+  el.btnStandingsWheel.addEventListener("click", () => { if (!modalOpen()) showStandings(false); });
   el.btnEndClose.addEventListener("click", closeStandings);
   window.addEventListener("resize", () => { if (state) sizeBoard(); });
   document.addEventListener("keydown", (e) => {

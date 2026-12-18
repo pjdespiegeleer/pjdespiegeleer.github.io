@@ -20,10 +20,11 @@ window.GAME_CONFIG = {
   // Maximum number of teams that can be selected on the start screen.
   maxTeams: 8,
 
-  // Default game mode on the start screen (can be changed there):
-  //   1 = the game ends when the phrase is guessed.
-  //   2 = the game ends when all questions on the question board are played;
-  //       guessing the phrase earns solveReward, the richest team wins.
+  // Default game mode on the start screen (can be changed there).
+  // In both modes the game only ends when the phrase is guessed
+  // (running out of questions does not end it):
+  //   1 = the team that guesses the phrase wins.
+  //   2 = guessing the phrase earns solveReward; the richest team wins.
   gameMode: 1,
   solveReward: 2000,         // game mode 2: reward for guessing the phrase
 

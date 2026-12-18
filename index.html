@@ -26,7 +26,7 @@
         <span class="mode-label">Game mode</span>
         <div class="mode-toggle" role="radiogroup">
           <label><input type="radio" name="game-mode" value="1"><span>1 · Game ends when the phrase is guessed</span></label>
-          <label><input type="radio" name="game-mode" value="2"><span id="mode2-text">2 · Game ends after all questions</span></label>
+          <label><input type="radio" name="game-mode" value="2"><span id="mode2-text">2 · Game ends when the phrase is guessed, richest team wins</span></label>
         </div>
       </div>
 
@@ -59,6 +59,7 @@
       <span class="mode-badge"></span>
       <div class="topbar-buttons">
         <button id="btn-to-questions" class="btn btn-nav" title="Go to the question board (Q)">❓ Question board</button>
+        <button id="btn-standings-wheel" class="btn btn-small hidden" title="Show the final standings">🏆 Standings</button>
         <button id="btn-reset-board" class="btn btn-small" title="Hide all letters and reset scores, keep teams">↺ Reset board</button>
         <button id="btn-new-game" class="btn btn-small" title="Back to the start screen">⌂ New game</button>
       </div>
