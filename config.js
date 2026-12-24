@@ -38,7 +38,7 @@ window.GAME_CONFIG = {
   hintPenalty: 100,          // reward is lowered by this amount when the hint is shown
 
   // Money (in euro).
-  awards: [150, 300, 500],   // manual buttons to reward a correct answer
+  awards: [50, 100, 300],   // manual buttons to reward a correct answer
   spinCost: 200,             // price of one spin of the wheel
   vowelCost: 800,            // price of buying one vowel
   // true  = buying a vowel spins the separate vowel wheel (random vowel, removed afterwards)
