@@ -8,14 +8,14 @@ window.GAME_CONFIG = {
   // The sentence the audience has to guess.
   // Letters (also accented ones like é, ë) are hidden; spaces and
   // punctuation (, . ! ? ' - etc.) are always shown.
-  sentence: "De kalkoen is hopelijk bijna gaar, want het is kerstfeest in Rotselaar!",
+  sentence: "Afgelopen jaar konden we dromen, maar het beste moet nog komen!",
 
   // Optional hint/category shown above the board (leave "" for none).
   category: "",
 
   // YAML file with the questions for the question board (path relative to index.html,
   // e.g. "questions.yaml" or "questions/kerst2026.yaml").
-  questionsFile: "questions_hermans.yaml",
+  questionsFile: "questions.yaml",
 
   // Default team names pre-filled on the start screen
   // (the number of names = default number of teams).
@@ -34,18 +34,18 @@ window.GAME_CONFIG = {
 
   // Prize money per question category on the question board:
   // [rows 1-2, rows 3-4, rows 5-6].
-  questionPrices: [150, 300, 500],
+  questionPrices: [100, 200, 300],
   hintPenalty: 100,          // reward is lowered by this amount when the hint is shown
 
   // Money (in euro).
   awards: [50, 100, 300],   // manual buttons to reward a correct answer
   spinCost: 200,             // price of one spin of the wheel
-  vowelCost: 800,            // price of buying one vowel
+  vowelCost: 1000,            // price of buying one vowel
   // true  = buying a vowel spins the separate vowel wheel (random vowel, removed afterwards)
   // false = buying a vowel lets the team choose one in a pop-up (no vowel wheel shown)
   vowelWheel: true,
   guessCost: 500,            // price of one guess of the full phrase (right or wrong)
-  letterReward: 100,         // earned per occurrence of a revealed letter
+  letterReward: 50,         // earned per occurrence of a revealed letter
 
   // How long the wheel spins, in seconds.
   spinSeconds: 4
