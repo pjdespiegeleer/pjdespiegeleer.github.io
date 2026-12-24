@@ -8,7 +8,7 @@ window.GAME_CONFIG = {
   // The sentence the audience has to guess.
   // Letters (also accented ones like é, ë) are hidden; spaces and
   // punctuation (, . ! ? ' - etc.) are always shown.
-  sentence: "De kalkoen is hopelijk bijna gaar tijdens het kerstfeest in Rotselaar!",
+  sentence: "De kalkoen is hopelijk bijna gaar, want het is kerstfeest in Rotselaar!",
 
   // Optional hint/category shown above the board (leave "" for none).
   category: "",
@@ -38,7 +38,7 @@ window.GAME_CONFIG = {
   hintPenalty: 100,          // reward is lowered by this amount when the hint is shown
 
   // Money (in euro).
-  awards: [100, 200, 300],   // manual buttons to reward a correct answer
+  awards: [150, 300, 500],   // manual buttons to reward a correct answer
   spinCost: 200,             // price of one spin of the wheel
   vowelCost: 800,            // price of buying one vowel
   // true  = buying a vowel spins the separate vowel wheel (random vowel, removed afterwards)
