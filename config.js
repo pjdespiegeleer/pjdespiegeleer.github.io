@@ -8,7 +8,7 @@ window.GAME_CONFIG = {
   // The sentence the audience has to guess.
   // Letters (also accented ones like é, ë) are hidden; spaces and
   // punctuation (, . ! ? ' - etc.) are always shown.
-  sentence: "Afgelopen jaar konden we dromen, maar het beste moet nog komen!",
+  sentence: "We hebben afscheid van het oude jaar genomen, maar het beste moet nog komen!",
 
   // Optional hint/category shown above the board (leave "" for none).
   category: "",
@@ -34,18 +34,18 @@ window.GAME_CONFIG = {
 
   // Prize money per question category on the question board:
   // [rows 1-2, rows 3-4, rows 5-6].
-  questionPrices: [100, 200, 300],
+  questionPrices: [150, 300, 500],
   hintPenalty: 100,          // reward is lowered by this amount when the hint is shown
 
   // Money (in euro).
   awards: [50, 100, 300],   // manual buttons to reward a correct answer
-  spinCost: 200,             // price of one spin of the wheel
-  vowelCost: 1000,            // price of buying one vowel
+  spinCost: 300,             // price of one spin of the wheel
+  vowelCost: 800,            // price of buying one vowel
   // true  = buying a vowel spins the separate vowel wheel (random vowel, removed afterwards)
   // false = buying a vowel lets the team choose one in a pop-up (no vowel wheel shown)
   vowelWheel: true,
   guessCost: 500,            // price of one guess of the full phrase (right or wrong)
-  letterReward: 50,         // earned per occurrence of a revealed letter
+  letterReward: 100,         // earned per occurrence of a revealed letter
 
   // How long the wheel spins, in seconds.
   spinSeconds: 4
