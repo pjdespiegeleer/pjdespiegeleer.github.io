@@ -40,7 +40,7 @@ categories:
       # Music question: add a "spotify" link (Spotify → Share → Copy Song Link).
       # The song plays through a hidden player, so the title/artist stay secret.
       # Optional "start" / "end" = seconds to start / stop playing.
-      - question: 🎵 Naam van Artiest en liedje!
+      - question: 🎵 Naam van Artiest OF nummer!
         spotify: https://open.spotify.com/track/4Rin9yz8fuTDI0fLGqngFT
         answer: Choosin' Texas - Ella Langley
         start: 0
@@ -68,10 +68,7 @@ categories:
     questions:
       - question: In welk Zuid-Europees land speelde het veertiende seizoen van De Mol (voorjaar 2026) zich af?
         answer: Portugal
-      - question: Welke zelfverklaarde womenizer presenteerde afgelopen jaar podcasts en talkshows op alle grote zenders (vrt, vtm en play)?
-        answer: Ruben Van Gucht
       - question: "Welke komiek nam in augustus 2026 het presentatiestokje over van Philippe Geubels om op Play haar eigen humoristische reeks over typisch Belgische gewoontes te presenteren?"
-        hint: "Zoek het niet te ver!"
         answer: Jade Mintjens
       - question: In kamp Fly nemen Tom Waes en Fly enkele schoolverlaters mee op een avontuurlijke opleiding? Waar vindt dit plaats?
         answer: Corsica
@@ -80,6 +77,8 @@ categories:
       - question: "Deze zomer waren we allemaal getuige van enkele mooie romances op VTM, via het programma B&B zoekt lief. Na de opnames onstond er echter een verrassende (weliswaar kortstondige) romance: Steven & Aurélie. In welke stad woont Steven?"
         answer: Malaga
         image: images/steven.jpg
+      - question: De Verraders is eigenlijk gewoon een veredelde vorm van Weervolven, maar toch blijft het mij boeien! Wie was dit jaar 1 van de verraders?
+        answer: Kurt Rogiers, Stephanie Coorevits, Marc-Marie Huijbregts en Thomas Smith.
 
   - name: Reis rond de wereld
     questions:
@@ -94,6 +93,7 @@ categories:
         image: images/uruguay.svg
         answer: Uruguay
       - question: Hoeveel tijdzones zijn er in Rusland?
+        hint: Rusland grenst in het Oosten helemaal tot aan Alaska!
         answer: 11
       - question: Geef de naam van dit dit land
         hint: De vlag lijkt op die van Roemenië, maar de tinten zijn iets donkerder.
@@ -104,10 +104,10 @@ categories:
     questions:
       - question: Hoeveel provincies heeft België (Brussel niet meegerekend)?
         answer: 10
-      - question: Wat is de naam van het volkslied van België?
-        answer: De Brabançonne
       - question: Welke Belgische stad wordt ook wel eens de suikerstad genoemd?
         answer: Tienen
+      - question: In welke Belgische gemeente is het om de 10 jaar groot feest waarin onder andere het Ros Beiaard en de vier Heemskinderen een hoofdrol spelen?
+        answer: Dendermonde
       - question: In 1830 verklaarde België zich onafhankelijk van Nederland. Leopold I werd de eerste koning van België, maar in welk land werd hij geboren?
         answer: Duitsland
       - question: In 2010-2011 werd België wereldkampioen!! in regeringsvorming... Hoeveel dagen duurde de formatie? (Je mag er 50 dagen naastzitten)
