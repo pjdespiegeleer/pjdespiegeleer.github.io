@@ -3,7 +3,7 @@
 // ============================================================
 window.GAME_CONFIG = {
   // Title shown on the start screen and in the header.
-  title: "Wheel of Fortune — Christmas Edition",
+  title: "Wheel of Fortune — New Year Edition",
 
   // The sentence the audience has to guess.
   // Letters (also accented ones like é, ë) are hidden; spaces and
